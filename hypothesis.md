@@ -1,0 +1,3 @@
+The model's accuracy vs. confidence should both be high on a clean MNIST, lower accuracy and high confidence on a rotated MNIST, and around 10% accuracy and high confidence on a Fashion-MNIST.
+
+On clean MNIST images, we would use temperature scaling to adjust confidence to match accuracy, and on rotated MNIST and Fashion-MNIST images we would use MC Dropout to check whether the model is guessing before giving an answer.
