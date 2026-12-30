@@ -52,7 +52,7 @@ class NeuralNetwork(nn.Module):
 
 def get_dataloaders(batch_size=BATCH_SIZE, split_seed=SEED, loader_seed=SECONDARY_SEED):
     split_generator = torch.Generator().manual_seed(split_seed)
-    loader_generator = torch.Generator().manual_seed(SECONDARY_SEED)
+    loader_generator = torch.Generator().manual_seed(loader_seed)
 
     transformation_pipeline = transforms.Compose([
         transforms.ToTensor(),
