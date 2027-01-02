@@ -13,7 +13,7 @@ NUM_EPOCHS = 10
 BATCH_SIZE = 64
 HIDDEN_SIZE = 128
 
-def set_seed(seed):
+def set_seed(seed=SEED):
     random.seed(seed)
     os.environ["PYTHONHASHSEED"] = str(seed)
     np.random.seed(seed)
@@ -83,19 +83,18 @@ def get_dataloaders(batch_size=BATCH_SIZE, split_seed=SEED, loader_seed=SECONDAR
 
     return train_loader, val_loader
 
-def main():
-
+def train_model(dropout_rate=0.0, save_path="baseline_model.pt"):
     device = select_best_device()
     set_seed(SEED)
 
-    baseline_model = NeuralNetwork(input_size=784, hidden_size=HIDDEN_SIZE, num_classes=10, dropout_rate=0.0).to(device)
-    optimizer = optim.Adam(baseline_model.parameters())
+    model = NeuralNetwork(input_size=784, hidden_size=HIDDEN_SIZE, num_classes=10, dropout_rate=dropout_rate).to(device)
+    optimizer = optim.Adam(model.parameters())
     loss_fn = nn.CrossEntropyLoss()
     train_loader, val_loader = get_dataloaders()
 
     for epoch in range(NUM_EPOCHS):
         
-        baseline_model.train()
+        model.train()
         training_loss = 0.0
         training_samples = 0
         
@@ -104,14 +103,14 @@ def main():
             labels = labels.to(device)
             
             optimizer.zero_grad()
-            pred = baseline_model(images)
+            pred = model(images)
             loss = loss_fn(pred, labels)
             loss.backward()
             optimizer.step()
             training_loss += loss.item() * labels.size(0)
             training_samples += labels.size(0)
 
-        baseline_model.eval()
+        model.eval()
 
         correct = 0
         total = 0
@@ -119,14 +118,18 @@ def main():
             for images, labels in val_loader:
                 images = images.to(device)
                 labels = labels.to(device)
-                val_pred = baseline_model(images)
+                val_pred = model(images)
                 _, choice = torch.max(val_pred, dim=1)
                 total += labels.size(0)
                 correct += (choice == labels).sum().item()
                 
         print(f"Epoch {epoch+1}/{NUM_EPOCHS} | Training Loss: {training_loss/training_samples} | Validation Accuracy: {correct/total}")
 
-    torch.save(baseline_model.state_dict(), "baseline_model.pt")
+    torch.save(model.state_dict(), save_path)
+
+def main():
+    train_model(dropout_rate=0.0, save_path="baseline_model.pt")
+    train_model(dropout_rate=0.2, save_path="dropout_model.pt")
 
 if __name__ == "__main__":
     main()

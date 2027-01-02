@@ -36,7 +36,7 @@ def compute_ece(logits, labels, n_bins=10):
 
 def plot_reliability_diagram(logits, labels, title, n_bins=10, save_path=None):
     bin_acc, bin_conf, bin_count, bin_edges = compute_calibration_bins(logits, labels, n_bins)
-    ECE = sum(abs(a-c)*n for a, c, n in zip(bin_acc, bin_conf, bin_count)) / labels.size(0)
+    ECE = compute_ece(logits, labels, n_bins)
     fig, ax = plt.subplots()
     labeled = False
     for edge, acc, conf, count in zip(bin_edges[:-1], bin_acc, bin_conf, bin_count):
@@ -44,8 +44,9 @@ def plot_reliability_diagram(logits, labels, title, n_bins=10, save_path=None):
             continue
         ax.bar(edge, acc, width=1/n_bins, align="edge", color="#4a80ff", edgecolor="black", linewidth=0.5, label="Accuracy" if not labeled else None)
         ax.bar(edge, abs(conf-acc), width=1/n_bins, bottom=min(acc, conf), align="edge", color="#820000", edgecolor = "black", linewidth=0.5, alpha=0.3, label = "Acc/Conf Gap" if not labeled else None)
+        ax.text(edge + 0.05, 0.02, f"n={count}", ha="center", rotation=90, fontsize=8)
         labeled = True
-    ax.plot([0,1], [0,1], color="#48ff00", linestyle='-', zorder=3, label="Perfect Calibration")
+    ax.plot([0,1], [0,1], color="black", linestyle='--', zorder=3, label="Perfect Calibration")
     ax.set_xlim(0,1)
     ax.set_ylim(0,1)
     ax.set_xlabel("Confidence")

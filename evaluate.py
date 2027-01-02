@@ -11,9 +11,8 @@ def collect_outputs(model, loader, device):
         
         for images, labels in loader:
             images = images.to(device)
-            labels = labels.to(device)
             logits_list.append(model(images).cpu())
-            labels_list.append(labels.cpu())
+            labels_list.append(labels)
 
         all_logits = torch.cat(logits_list, dim=0)
         all_labels = torch.cat(labels_list, dim=0)
